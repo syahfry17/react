@@ -1,13 +1,32 @@
 # Pembukuan (versi React + Supabase + GitHub Pages)
 
-Status: **Tahap 1 selesai** (Login + routing + proteksi role + deploy otomatis).
-Halaman Worker & Admin masih placeholder — logic bisnisnya menyusul di Tahap 2 & 3.
+Status: **Tahap 1 & 2 selesai** (Login, routing, proteksi role, deploy otomatis, dan halaman Worker penuh).
+Halaman Admin masih placeholder — menyusul di Tahap 3.
 
 ## Yang sudah jalan di Tahap 1
 - Login dengan Supabase Auth (persis logic `auth.js` lama: validasi email, cek `profiles.is_active`, arahkan sesuai `role`)
 - Proteksi halaman per role (`/worker` hanya untuk role `worker`, `/admin` hanya untuk `super_admin`)
 - Logout
 - Deploy otomatis ke GitHub Pages lewat GitHub Actions setiap push ke `main`
+
+## Yang sudah jalan di Tahap 2 (halaman Worker)
+- Tab Saya / rekan pekerja aktif / Belum Lunas + pemilih tanggal (WIB)
+- Kartu ringkasan harian (total penjualan, uang masuk, piutang hari ini, breakdown tunai/QRIS/transfer) via RPC `get_worker_day_summary`
+- Sembunyikan/tampilkan nominal (tersimpan di localStorage, sama seperti versi lama)
+- Daftar transaksi: pencarian, filter status, paginasi — plus rekap item terjual via RPC `get_worker_items_summary`
+- **Catat transaksi baru** (multi-item) via RPC `create_transaction`
+- **Detail transaksi**: rincian item, riwayat pembayaran, salin struk, kirim WA
+- **Tandai Lunas** / **Bayar Cicil** via RPC `record_payment` (metode: tunai/QRIS/transfer — dicatat sebagai label, bukan verifikasi otomatis)
+- **Tambah item ke nota yang sudah ada** via RPC `add_transaction_item`
+- Badge jumlah piutang terbuka di tab & bottom nav
+
+### Belum di-port (menyusul Tahap 2b / bareng Tahap 3)
+- Tampilan **barcode QRIS dinamis** untuk discan pembeli (perlu modul `qris.js` + canvas) — saat ini pembayaran QRIS tetap bisa dicatat manual lewat metode di atas, hanya belum ada tampilan barcode-nya
+- Alur **setoran/setor tunai ke pengelola** (deposit-flow: ajukan, tinjau, setor manual, riwayat) — ini modul besar (~1.500 baris) yang juga dipakai di halaman Admin, jadi digabung ke Tahap 3
+- Pembatalan transaksi/void pembayaran
+
+## Catatan pengecekan
+Sandbox tempat kode ini ditulis tidak ada akses internet, jadi `npm install` belum bisa dijalankan di sana. Sebagai gantinya, **seluruh file `.jsx`/`.js` sudah dicek sintaksnya dengan `esbuild`** (termasuk bundling penuh rantai import `App → Login/Worker/Admin → komponen → lib`) dan semuanya lolos tanpa error. Tapi ini baru cek sintaks & import, bukan cek logic saat benar-benar jalan — tetap jalankan `npm install && npm run dev` lalu coba alur Catat Transaksi → Bayar Cicil/Tandai Lunas sebelum push ke produksi.
 
 ## Cara jalanin di komputer sendiri
 ```bash
@@ -44,5 +63,4 @@ npm run dev
 - Belum sempat di-build/test di sandbox ini (tidak ada akses internet buat `npm install`). Pastikan jalankan `npm install && npm run build` dulu sebelum push, biar ketahuan kalau ada typo/error.
 
 ## Rencana lanjutan
-- **Tahap 2**: port penuh halaman Worker (transaksi, cicilan, QRIS, ringkasan harian) dari `worker.js`
-- **Tahap 3**: port penuh halaman Admin (dashboard, laporan, export CSV, alur setoran) dari `admin.js` + `deposit-flow.js`
+- **Tahap 3**: port penuh halaman Admin (dashboard, laporan, export CSV) dari `admin.js`, plus alur setoran (`deposit-flow.js`) & barcode QRIS (`qris.js`) yang dipakai bersama Worker & Admin
